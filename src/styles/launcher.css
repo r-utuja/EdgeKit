@@ -1,0 +1,12 @@
+.launcher { max-width: 1200px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s6); align-items: center; min-height: 100vh; padding-block: var(--s6); }
+.launch-main { display: grid; gap: var(--s4); }
+.launcher h1 { font-size: var(--t-2xl); }
+.lead { font-size: var(--t-lg); line-height: 1.4; }
+.launch-buttons { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.diagram { margin: 0; }
+.diagram svg { width: 100%; height: auto; display: block; }
+@media (max-width: 899px) { .launcher { grid-template-columns: 1fr; min-height: 0; gap: var(--s5); } }
+
+.snippet { display: grid; gap: var(--s2); margin-top: var(--s2); }
+.snippet h2 { color: var(--text-2); font-weight: var(--w-medium); }
+.snippet pre { margin: 0; overflow-x: auto; font: var(--t-base)/1.6 var(--mono); background: var(--surface); padding: var(--s3) var(--s4); border-radius: var(--r2); }
