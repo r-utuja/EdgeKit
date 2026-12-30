@@ -5,13 +5,13 @@ const OUT = process.env.OUT || "e2e/out/shots";
 mkdirSync(OUT, { recursive: true });
 const browser = await launch();
 const w = await newWorld(browser);
-const shot = (p, name, full = true) => p.screenshot({ path: `${OUT}/${name}.png`, fullPage: full });
+const shot = (p, name, full = false) => p.screenshot({ path: `${OUT}/${name}.png`, fullPage: full });
 
 const launcher = await w.open("/", { width: 1280, height: 800 });
 await shot(launcher, "01-launcher");
 
-const a = await w.open("/board?node=Node-A", { width: 640, height: 900 });
-const b = await w.open("/board?node=Node-B", { width: 640, height: 900 });
+const a = await w.open("/board?node=Node-A", { width: 640, height: 1000 });
+const b = await w.open("/board?node=Node-B", { width: 640, height: 1000 });
 const hq = await w.open("/hq", { width: 1600, height: 900 });
 await a.locator(".card-title").first().waitFor();
 await b.locator(".card-title").first().waitFor();
@@ -39,7 +39,7 @@ await hq.waitForTimeout(600);
 await shot(hq, "05-hq-receipt", false);
 
 // unplugged + offline save error, on a third node
-const c = await w.open("/board?node=Node-C", { width: 640, height: 900 });
+const c = await w.open("/board?node=Node-C", { width: 640, height: 1000 });
 await c.locator(".card-title").first().waitFor();
 await setPlug(c, false); await setNet(c, false);
 await c.getByRole("button", { name: "Edit Fix server rack" }).click();
@@ -53,5 +53,5 @@ await hq.bringToFront();
 await hq.getByRole("button", { name: /Run chaos demo|Run it again/ }).click();
 await hq.locator(".chaos-result").waitFor({ timeout: 60000 });
 await hq.waitForTimeout(500);
-await shot(hq, "07-hq-chaos-finished");
+await hq.setViewportSize({ width: 1600, height: 1000 }); await shot(hq, "07-hq-chaos-finished");
 await browser.close();
