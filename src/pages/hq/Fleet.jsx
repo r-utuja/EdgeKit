@@ -17,7 +17,7 @@ export function nodeState(report, now, openedAt) {
 
 export default function Fleet({ nodes, now, openedAt }) {
   return (
-    <section className="panel" aria-labelledby="fleet-title">
+    <section className="fleet-section" aria-labelledby="fleet-title">
       <h2 id="fleet-title">Devices</h2>
       {nodes.length === 0 ? (
         <p className="empty-col">No devices have reported yet. Open Node A or Node B from the launcher.</p>

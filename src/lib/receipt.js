@@ -28,3 +28,25 @@ export function receiptNodes(r) {
   r.fields.forEach((f) => { ids.add(f.current.nodeId); ids.add(f.incoming.nodeId); });
   return [...ids];
 }
+
+// Side-by-side view of a receipt: Old, each node's value, and the value that was kept.
+export function receiptView(r) {
+  const same = r.type === "same-field";
+  const nodes = new Set();
+  r.fields.forEach((f) => {
+    nodes.add(f.incoming.nodeId);
+    if (same || f.current.value !== f.oldValue) nodes.add(f.current.nodeId);
+  });
+  const cols = [...nodes].sort();
+  const rows = r.fields.map((f) => {
+    const cells = cols.map((n) => {
+      let value = f.oldValue, changed = false;
+      if (n === f.incoming.nodeId && (same || f.incoming.value !== f.oldValue)) { value = f.incoming.value; changed = true; }
+      else if (n === f.current.nodeId && (same || f.current.value !== f.oldValue)) { value = f.current.value; changed = true; }
+      const kept = changed && value === f.mergedValue && (!same || n === f.winnerNodeId);
+      return { node: n, value, changed, kept };
+    });
+    return { field: f.field, old: f.oldValue, cells, kept: f.mergedValue };
+  });
+  return { cols, rows };
+}

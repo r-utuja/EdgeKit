@@ -17,8 +17,9 @@ export default function Controls({ nodes, commands, sendCommand }) {
   const send = (type, value) => sendCommand(target, type, value);
 
   return (
-    <section className="panel" aria-labelledby="ctl-title">
-      <h2 id="ctl-title">Remote controls</h2>
+    <section className="controls" aria-labelledby="ctl-title">
+      <div className="ctl-head">
+        <h2 id="ctl-title">Remote controls</h2>
       <label className="ctl-target">
         <span>Send to</span>
         <select value={target} onChange={(e) => setTarget(e.target.value)}>
@@ -26,6 +27,7 @@ export default function Controls({ nodes, commands, sendCommand }) {
           {targets.map((t) => <option key={t} value={t}>{nodeLabel(t)}</option>)}
         </select>
       </label>
+      </div>
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (banner.trim()) { send("banner", banner.trim()); setBanner(""); } }}>
         <label style={{ flex: "2 1 220px" }}>
           <span>Banner text</span>

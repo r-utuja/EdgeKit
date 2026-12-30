@@ -6,16 +6,15 @@ export function DataSaved({ nodes }) {
   const delta = nodes.reduce((n, x) => n + (x.stats?.deltaBytes || 0), 0);
   const pct = savedPercent(full, delta);
   return (
-    <section className="panel saved" aria-labelledby="saved-title">
+    <section className="saved" aria-labelledby="saved-title">
       <h2 id="saved-title">Data saved</h2>
       {pct === null ? (
         <p className="no-data">No data yet</p>
       ) : (
-        <>
-          <p className="big-number" aria-label={`${formatPercent(pct)} saved`}>{formatPercent(pct)}</p>
-          <p className="note">JSON payload only</p>
-          <p className="note">Sent {delta} B of changes instead of {full} B of whole tasks.</p>
-        </>
+        <p className="saved-line">
+          <b className="saved-num" aria-label={`${formatPercent(pct)} saved`}>{formatPercent(pct)}</b>
+          <span className="note">JSON payload only · sent {delta} B of changes instead of {full} B of whole tasks</span>
+        </p>
       )}
     </section>
   );
@@ -23,7 +22,7 @@ export function DataSaved({ nodes }) {
 
 export default function SyncFeed({ events }) {
   return (
-    <section className="panel" aria-labelledby="feed-title">
+    <section className="feed-section" aria-labelledby="feed-title">
       <h2 id="feed-title">Sync feed <span className="count">{events.length}</span></h2>
       {events.length === 0 ? (
         <p className="empty-col">Nothing synced yet. Edit a task on a board and it appears here.</p>

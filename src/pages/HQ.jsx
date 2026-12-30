@@ -5,8 +5,8 @@ import Fleet from "./hq/Fleet.jsx";
 import Receipts from "./hq/Receipts.jsx";
 import SyncFeed, { DataSaved } from "./hq/SyncFeed.jsx";
 import Controls from "./hq/Controls.jsx";
-import SnippetCard from "../components/SnippetCard.jsx";
 import Chaos from "./hq/Chaos.jsx";
+import SnippetCard from "../components/SnippetCard.jsx";
 
 export default function HQ() {
   const { nodes, receipts, events, commands, sendCommand, reset } = useControlPlane();
@@ -18,7 +18,7 @@ export default function HQ() {
     <div className="page hq">
       <header className="hq-head">
         <h1>HQ control plane</h1>
-        <div className="row">
+        <div className="row hq-reset">
           {confirming ? (
             <>
               <span>Delete all tasks, receipts and commands?</span>
@@ -26,18 +26,18 @@ export default function HQ() {
               <button type="button" className="btn" onClick={() => setConfirming(false)}>Cancel</button>
             </>
           ) : (
-            <button type="button" className="btn" onClick={() => setConfirming(true)}>Reset demo data</button>
+            <button type="button" className="btn btn-quiet" onClick={() => setConfirming(true)}>Reset demo data</button>
           )}
         </div>
       </header>
       <Chaos />
-      <Receipts receipts={receipts} />
       <div className="hq-grid">
         <div className="hq-col">
-          <Fleet nodes={nodes} now={now} openedAt={openedAt} />
+          <Receipts receipts={receipts} />
           <Controls nodes={nodes} commands={commands} sendCommand={sendCommand} />
         </div>
         <div className="hq-col">
+          <Fleet nodes={nodes} now={now} openedAt={openedAt} />
           <DataSaved nodes={nodes} />
           <SyncFeed events={events} />
         </div>

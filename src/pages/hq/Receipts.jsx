@@ -1,51 +1,57 @@
 import { Icon } from "../../components/ui.jsx";
 import { fieldLabel, formatClock, nodeLabel } from "../../lib/format.js";
-import { describeReceipt } from "../../lib/receipt.js";
+import { describeReceipt, receiptView } from "../../lib/receipt.js";
 
-function Cell({ label, value, who, win }) {
+function Receipt({ r }) {
+  const { cols, rows } = receiptView(r);
+  const template = { gridTemplateColumns: `6rem repeat(${cols.length + 2}, minmax(0, 1fr))` };
   return (
-    <div className={`rc-cell ${win ? "rc-win" : ""}`}>
-      <span className="rc-label">{label}</span>
-      <span className="rc-value">{String(value ?? "—")}</span>
-      {who && <span className="rc-who">{nodeLabel(who)}</span>}
-    </div>
+    <li className={`rc ${r.type}`}>
+      <div className="rc-head">
+        <b className="rc-name">{r.recordLabel}</b>
+        <span className={`rc-type ${r.type}`}>
+          <Icon name={r.type === "same-field" ? "warn" : "merge"} /> {r.type === "same-field" ? "Same field changed" : "Clean merge"}
+        </span>
+        <span className="note">{formatClock(r.ts)}</span>
+      </div>
+      {describeReceipt(r).map((s, i) => <p key={i} className="rc-sentence">{s}</p>)}
+      <div className="rc-grid" role="table" aria-label="Old value, each node's value, and the value kept">
+        <div className="rc-row rc-colhead" role="row" style={template}>
+          <span role="columnheader" />
+          <span role="columnheader">Old</span>
+          {cols.map((n) => <span key={n} role="columnheader">{nodeLabel(n)}</span>)}
+          <span role="columnheader">Kept</span>
+        </div>
+        {rows.map((row) => (
+          <div key={row.field} className="rc-row" role="row" style={template}>
+            <span className="rc-field" role="rowheader">{fieldLabel(row.field)}</span>
+            <span className="rc-cell rc-old" role="cell">{String(row.old ?? "—")}</span>
+            {row.cells.map((c) => (
+              <span key={c.node} role="cell" className={`rc-cell ${c.kept ? "is-kept" : c.changed ? "is-lost" : "is-same"}`}>
+                <span className="rc-val">{String(c.value ?? "—")}</span>
+                <span className="rc-cap">{c.kept ? "Kept" : c.changed ? "Not kept" : "No change"}</span>
+              </span>
+            ))}
+            <span className="rc-cell rc-final" role="cell">
+              <span className="rc-val"><Icon name="check" /> {String(row.kept ?? "—")}</span>
+              <span className="rc-cap">Saved</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </li>
   );
 }
 
 export default function Receipts({ receipts }) {
   return (
-    <section className="panel receipts" aria-labelledby="rcpt-title">
-      <h2 id="rcpt-title"><Icon name="merge" size={20} /> Conflict receipts <span className="count">{receipts.length}</span></h2>
-      <p className="note">Every time two nodes edited the same task while apart, the merge is recorded here. Nothing is thrown away.</p>
+    <section className="receipts" aria-labelledby="rcpt-title">
+      <h2 id="rcpt-title"><Icon name="merge" size={22} /> Conflict receipts <span className="count">{receipts.length}</span></h2>
+      <p className="note">Whenever two nodes edit the same task while apart, the merge is recorded here. Nothing is thrown away.</p>
       {receipts.length === 0 ? (
-        <p className="empty-col">No conflicts yet. Take Node A and Node B offline, edit the same task on both, then bring them back.</p>
+        <p className="empty-col rc-empty">No conflicts yet. Take Node A and Node B offline, edit the same task on both, then bring them back.</p>
       ) : (
-        <ul className="rc-list">
-          {receipts.slice(0, 12).map((r) => (
-            <li key={r.id} className={`rc ${r.type}`}>
-              <div className="rc-head">
-                <b className="rc-name">{r.recordLabel}</b>
-                <span className={`rc-type ${r.type}`}>
-                  <Icon name={r.type === "same-field" ? "warn" : "merge"} /> {r.type === "same-field" ? "Same field changed" : "Clean merge"}
-                </span>
-                <span className="note">{formatClock(r.ts)}</span>
-              </div>
-              {describeReceipt(r).map((s, i) => <p key={i} className="rc-sentence">{s}</p>)}
-              {r.fields.map((f) => (
-                <div key={f.field} className="rc-fields" role="group" aria-label={`${fieldLabel(f.field)}: old, current, incoming, merged`}>
-                  <span className="rc-field">{fieldLabel(f.field)}</span>
-                  <Cell label="Old" value={f.oldValue} />
-                  <Icon name="arrow" />
-                  <Cell label="Current" value={f.current.value} who={f.current.nodeId} />
-                  <Icon name="arrow" />
-                  <Cell label="Incoming" value={f.incoming.value} who={f.incoming.nodeId} />
-                  <Icon name="arrow" />
-                  <Cell label="Merged" value={f.mergedValue} who={f.winnerNodeId} win />
-                </div>
-              ))}
-            </li>
-          ))}
-        </ul>
+        <ul className="rc-list">{receipts.slice(0, 12).map((r) => <Receipt key={r.id} r={r} />)}</ul>
       )}
     </section>
   );
