@@ -4,7 +4,7 @@ import { SEED_TASKS } from "../../seed.js";
 import { applyOp, metaTimes, sendOrder } from "./merge.js";
 import {
   DEFAULT_NAMESPACE, readJSON, writeJSON, now, uid, sleep, jsonBytes,
-  listen, loadServer, saveServer,
+  listen, loadServer, saveServer, writeReport,
 } from "./store.js";
 
 const FIELDS = ["title", "status", "priority"];
@@ -22,7 +22,6 @@ export function createEdgeNode({
   enabled = true,
   seed = SEED_TASKS,
   sendDelayMs = 350, // simulated time to send one edit, so it is visible on screen
-  heartbeatMs = 2000,
 }) {
   const ns = namespace;
   const localKey = `${ns}:node:${nodeId}:${collection}`;
@@ -83,9 +82,7 @@ export function createEdgeNode({
     };
   }
   function sendReport(over) {
-    const s = loadServer(ns, seed);
-    s.reports[nodeId] = report(over);
-    saveServer(ns, s, "report");
+    writeReport(ns, report(over));
   }
 
   // ---------- pulling from the server ----------
@@ -177,8 +174,8 @@ export function createEdgeNode({
       local.seen[op.recordId] = metaTimes(s.meta[op.recordId]);
       local.records[op.recordId] = overlay({ ...record }, op.recordId);
     }
-    s.reports[nodeId] = report();
     saveServer(ns, s, "data");
+    sendReport();
     persist();
     notify();
   }
@@ -265,6 +262,12 @@ export function createEdgeNode({
   // ---------- start up ----------
   const unlisten = listen(ns, (msg) => {
     if (destroyed || msg.type === "report") return;
+    // HQ asks "who is there?". Only a node that is really online answers, and it answers at once.
+    // This is a message, not a timer, so a covered or background window still replies on time.
+    if (msg.type === "ping") {
+      if (enabled && online) sendReport();
+      return;
+    }
     if (msg.type === "reset") {
       local = freshLocal();
       direct = [];
@@ -277,13 +280,6 @@ export function createEdgeNode({
     pull();
     flush();
   });
-  const heartbeat = setInterval(() => {
-    if (destroyed || !enabled || !online) return;
-    sendReport();
-    pull();
-    flush();
-  }, heartbeatMs);
-
   if (online) {
     if (enabled) sendReport();
     pull();
@@ -296,7 +292,6 @@ export function createEdgeNode({
     nodeId, create, update, setOnline, getState, subscribe,
     destroy() {
       destroyed = true;
-      clearInterval(heartbeat);
       unlisten();
       listeners.clear();
     },

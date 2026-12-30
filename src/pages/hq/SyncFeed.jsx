@@ -8,9 +8,15 @@ export function DataSaved({ nodes }) {
   return (
     <section className="panel saved" aria-labelledby="saved-title">
       <h2 id="saved-title">Data saved</h2>
-      <p className="big-number" aria-label={pct === null ? "Nothing sent yet" : `${formatPercent(pct)} saved`}>{formatPercent(pct)}</p>
-      <p className="note">JSON payload only</p>
-      <p className="note">{pct === null ? "Nothing has been sent yet." : `Sent ${delta} B of changes instead of ${full} B of whole tasks.`}</p>
+      {pct === null ? (
+        <p className="no-data">No data yet</p>
+      ) : (
+        <>
+          <p className="big-number" aria-label={`${formatPercent(pct)} saved`}>{formatPercent(pct)}</p>
+          <p className="note">JSON payload only</p>
+          <p className="note">Sent {delta} B of changes instead of {full} B of whole tasks.</p>
+        </>
+      )}
     </section>
   );
 }

@@ -43,6 +43,18 @@ function getBus(ns) {
       bus.channel = new BroadcastChannel(`edgekit:${ns}`);
       bus.channel.onmessage = (e) => bus.listeners.forEach((fn) => fn(e.data));
     }
+    // A BroadcastChannel message can arrive before another tab's localStorage write is visible here.
+    // The "storage" event fires once the new value can be read, so pull again on it.
+    if (typeof window !== "undefined") {
+      bus.onStorage = (e) => {
+        if (!e.key) return;
+        // Only the shared server and reports matter. A node's own local copy must not wake the others.
+        const type = e.key === serverKey(ns) ? "data" : e.key.startsWith(`${ns}:report:`) ? "report" : null;
+        if (!type) return;
+        bus.listeners.forEach((fn) => fn({ type, fromStorage: true }));
+      };
+      window.addEventListener("storage", bus.onStorage);
+    }
     buses.set(ns, bus);
   }
   return bus;
@@ -55,12 +67,15 @@ export function listen(ns, fn) {
     bus.listeners.delete(fn);
     if (bus.listeners.size === 0 && bus.channel) {
       bus.channel.close();
+    }
+    if (bus.listeners.size === 0) {
+      if (bus.onStorage) window.removeEventListener("storage", bus.onStorage);
       buses.delete(ns);
     }
   };
 }
 
-// type: "data" (records, commands, receipts changed) | "report" (a node heartbeat) | "reset"
+// type: "data" (records, commands, receipts changed) | "report" (a node reported to HQ) | "ping" (HQ asks nodes to report) | "reset"
 export function emit(ns, type) {
   const bus = getBus(ns);
   const msg = { type };
@@ -68,11 +83,31 @@ export function emit(ns, type) {
   queueMicrotask(() => bus.listeners.forEach((fn) => fn(msg)));
 }
 
+// ---- node reports: one key per node ----
+// Two nodes answering a ping at the same instant must not overwrite each other, so a report is
+// never stored inside the shared server blob.
+const reportKey = (ns, nodeId) => `${ns}:report:${nodeId}`;
+export function writeReport(ns, report) {
+  writeJSON(reportKey(ns, report.nodeId), report);
+  emit(ns, "report");
+}
+export function readReports(ns) {
+  const out = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(`${ns}:report:`)) {
+      const r = readJSON(k, null);
+      if (r) out.push(r);
+    }
+  }
+  return out;
+}
+
 // ---- the shared "server" ----
 const serverKey = (ns) => `${ns}:server`;
 
 function emptyServer() {
-  return { seeded: false, records: {}, meta: {}, receipts: [], events: [], commands: [], reports: {} };
+  return { seeded: false, records: {}, meta: {}, receipts: [], events: [], commands: [] };
 }
 
 export function loadServer(ns, seed) {

@@ -11,7 +11,7 @@ export default function Launcher() {
     <main className="page launcher">
       <h1>EdgeKit</h1>
       <p className="lead">
-        EdgeKit lets an app keep working with no connection, merges edits from different devices without losing anyone's work, and lets a control room manage every device.
+        EdgeKit keeps your app working offline, merges edits from different devices, and keeps a receipt whenever two edits clash.
       </p>
       <p className="note">Open each one in its own window and place them side by side.</p>
       <div className="launch-buttons">

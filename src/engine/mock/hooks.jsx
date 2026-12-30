@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createEdgeNode } from "./node.js";
 import {
-  DEFAULT_NAMESPACE, listen, loadServer, resetNamespace, saveServer, uid,
+  DEFAULT_NAMESPACE, emit, listen, loadServer, readReports, resetNamespace, saveServer, uid,
 } from "./store.js";
 
 const NodeContext = createContext(null);
+export const PING_MS = 2000;
 
 export function EdgeSyncProvider({ nodeId, enabled = true, namespace = DEFAULT_NAMESPACE, children }) {
   const [node, setNode] = useState(null);
@@ -37,7 +38,10 @@ export function useControlPlane(namespace = DEFAULT_NAMESPACE) {
     const bump = () => setTick((t) => t + 1);
     const off = listen(namespace, bump);
     const timer = setInterval(bump, 1000);
-    return () => { off(); clearInterval(timer); };
+    // Ask every node to report, now and every PING_MS. Online nodes answer with a message.
+    emit(namespace, "ping");
+    const pinger = setInterval(() => emit(namespace, "ping"), PING_MS);
+    return () => { off(); clearInterval(timer); clearInterval(pinger); };
   }, [namespace]);
 
   const s = loadServer(namespace);
@@ -50,11 +54,11 @@ export function useControlPlane(namespace = DEFAULT_NAMESPACE) {
   const reset = useCallback(async () => resetNamespace(namespace), [namespace]);
 
   return useMemo(() => ({
-    nodes: Object.values(s.reports).sort((a, b) => a.nodeId.localeCompare(b.nodeId)),
+    nodes: readReports(namespace).sort((a, b) => a.nodeId.localeCompare(b.nodeId)),
     receipts: s.receipts,
     events: s.events,
     commands: s.commands,
     sendCommand,
     reset,
-  }), [JSON.stringify([s.reports, s.receipts.length && s.receipts[0].id, s.events.length && s.events[0].id, s.commands]), sendCommand, reset]);
+  }), [JSON.stringify([readReports(namespace), s.receipts.length && s.receipts[0].id, s.events.length && s.events[0].id, s.commands]), sendCommand, reset]);
 }

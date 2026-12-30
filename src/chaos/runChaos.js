@@ -49,7 +49,7 @@ export async function runChaos(onUpdate) {
   const setStep = (id, patch) => { Object.assign(state.steps.find((s) => s.id === id), patch); push(); };
   push();
 
-  const opts = { collection: "tasks", namespace: ns, sendDelayMs: 450, heartbeatMs: 1000 };
+  const opts = { collection: "tasks", namespace: ns, sendDelayMs: 450 };
   let A = null, B = null;
   const sentA = []; // ops Node A actually sent, in the order they left its queue
 

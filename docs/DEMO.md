@@ -42,9 +42,9 @@ export const isMockEngine = false; // hides the "Mock engine" strip
 
 Things the real engine must also do, because the demo relies on them (the mock does all of them):
 
-- `createEdgeNode` accepts `enabled`, `sendDelayMs` and `heartbeatMs` options as optional extras (`enabled` is also the provider prop). The demo only strictly needs `{ nodeId, collection, namespace }`; unknown options can be ignored, but the chaos demo then runs at the engine's own speed.
+- `createEdgeNode` accepts `enabled` and `sendDelayMs` options as optional extras (`enabled` is also the provider prop). The demo only strictly needs `{ nodeId, collection, namespace }`; unknown options can be ignored, but the chaos demo then runs at the engine's own speed.
 - The first node to start in a namespace seeds the four tasks `task-1` … `task-4` (the demo's seed is in `src/seed.js`). The chaos demo expects exactly four tasks on both nodes.
 - Storage for a namespace uses keys starting with `"<namespace>:"` so the chaos demo can clean up (`localStorage` keys are removed; remove IndexedDB databases yourself in `src/chaos/runChaos.js` `purge()` if the engine uses them).
-- A node sends HQ one last report with `online: false` at the moment it goes offline (like a last will), then nothing until it reconnects. HQ also treats an "online" report older than 7 s as offline.
+- Presence works by ping and reply, not heartbeat timers: see the "Presence" bullets in CONTRACT.md. `useControlPlane` pings every 2 s, online nodes reply with a report, a node going offline sends one last `online: false` report, and reports are stored one key per node.
 - `useControlPlane` must work without a provider and may take an optional namespace argument.
 - `node.getState().status.pending` is in send order and each op's `priority` is set as in CONTRACT.md. The chaos demo watches `pending` shrink to see the real send order.

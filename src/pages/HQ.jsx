@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useControlPlane } from "../engine/index.js";
 import { useNow } from "../lib/hooks.js";
 import Fleet from "./hq/Fleet.jsx";
@@ -11,6 +11,7 @@ import Chaos from "./hq/Chaos.jsx";
 export default function HQ() {
   const { nodes, receipts, events, commands, sendCommand, reset } = useControlPlane();
   const now = useNow(1000);
+  const openedAt = useRef(Date.now()).current;
   const [confirming, setConfirming] = useState(false);
 
   return (
@@ -33,7 +34,7 @@ export default function HQ() {
       <Receipts receipts={receipts} />
       <div className="hq-grid">
         <div className="hq-col">
-          <Fleet nodes={nodes} now={now} />
+          <Fleet nodes={nodes} now={now} openedAt={openedAt} />
           <Controls nodes={nodes} commands={commands} sendCommand={sendCommand} />
         </div>
         <div className="hq-col">

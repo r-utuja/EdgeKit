@@ -231,7 +231,7 @@ function Board({ nodeId, plugged, setPlugged }) {
                   <li key={t.id} className={`card ${waitingIds.has(t.id) ? "is-waiting" : ""} ${justSynced[t.id] ? "just-synced" : ""}`}>
                     <PriorityTag priority={t.priority} />
                     <p className="card-title">{t.title}</p>
-                    <p className="card-meta">Updated by {nodeLabel(t.updatedBy)}</p>
+                    <p className="card-meta">{t.updatedBy === "HQ" ? "Starting task" : `Updated by ${nodeLabel(t.updatedBy)}`}</p>
                     {waitingIds.has(t.id) && <p className="chip chip-waiting"><Icon name="clock" /> Waiting to sync</p>}
                     {!waitingIds.has(t.id) && justSynced[t.id] && <p className="chip chip-ok"><Icon name="check" /> Synced</p>}
                     <div className="card-actions">

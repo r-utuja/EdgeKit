@@ -199,3 +199,6 @@ label > span { color: var(--muted); font-size: .9375rem; }
   background: #1c1608; letter-spacing: .02em;
 }
 .page { padding-bottom: 56px; }
+
+.state-silent { color: var(--error); }
+.no-data { color: var(--muted); font-size: 1.125rem; }
