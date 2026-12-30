@@ -3,7 +3,11 @@ import Launcher from "./pages/Launcher.jsx";
 import BoardPage from "./pages/Board.jsx";
 import HQ from "./pages/HQ.jsx";
 import { MockBadge } from "./components/ui.jsx";
-import "./styles.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/board.css";
+import "./styles/hq.css";
+import "./styles/launcher.css";
 
 export default function App() {
   return (

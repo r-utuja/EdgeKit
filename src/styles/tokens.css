@@ -1,0 +1,46 @@
+/* Shared design tokens. Every page uses these; no raw colours or sizes elsewhere. */
+:root {
+  /* colour: neutrals */
+  --bg: #0d0f12;
+  --surface: #151820;
+  --surface-2: #1b1f28;
+  --line: #2a2f39;
+  --text: #eef0f3;
+  --text-2: #b3bac5;          /* secondary text, 9:1 on --bg */
+  /* one accent */
+  --accent: #6cb2ff;
+  --accent-ink: #07121f;
+  /* state colours: always shown with an icon or words */
+  --online: #4ade9a;
+  --waiting: #f5b942;
+  --error: #ff7a7a;
+  --conflict: #c9a0ff;
+  /* tinted backgrounds for states (flat, no gradients) */
+  --waiting-bg: #261f0f;
+  --error-bg: #2b1518;
+  --online-bg: #0f2a1d;
+  --conflict-bg: #221a30;
+  --accent-bg: #10202f;
+
+  /* type: body is never below 16px */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --t-base: 1rem;
+  --t-md: 1.125rem;
+  --t-lg: 1.375rem;
+  --t-xl: 1.75rem;
+  --t-2xl: 2.5rem;
+  --w-regular: 450;
+  --w-medium: 600;
+  --w-bold: 700;
+
+  /* spacing */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  /* radius */
+  --r1: 4px; --r2: 8px;
+
+  /* motion: short, ease-out. Used only for an edit leaving the list, a receipt arriving and a node changing state. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur: 200ms;
+  color-scheme: dark;
+}

@@ -60,6 +60,18 @@ function Board({ nodeId, plugged, setPlugged }) {
 
   useEffect(() => { if (waiting === 0) setUnplugBlocked(false); }, [waiting]);
 
+  // An edit that has just been sent stays in the list for one short fade, so you see it leave.
+  const prevOps = useRef([]);
+  const [leaving, setLeaving] = useState([]);
+  useEffect(() => {
+    const now = new Set(status.pending.map((o) => o.opId));
+    const gone = prevOps.current.filter((o) => !now.has(o.opId));
+    prevOps.current = status.pending;
+    if (!gone.length) return;
+    setLeaving((l) => [...l, ...gone]);
+    setTimeout(() => setLeaving((l) => l.filter((o) => !gone.includes(o))), 220);
+  }, [status.pending]);
+
   const titleRef = useRef(null);
   useEffect(() => { if (form && titleRef.current && !form.touched) titleRef.current.focus(); }, [form?.mode, form?.id]); // eslint-disable-line
 
@@ -122,59 +134,52 @@ function Board({ nodeId, plugged, setPlugged }) {
 
   const noData = records.length === 0;
   const offlineUnplugged = !plugged && !status.online;
+  const mode = !plugged ? "unplugged" : !status.online ? "offline" : "online";
 
   return (
     <div className="page board">
-      <header className="board-head">
-        <div className="board-title">
+      <header className="node-head" data-mode={mode}>
+        <div className="node-row">
           <h1>{nodeLabel(nodeId)}</h1>
-          <div className={`waiting-count ${waiting ? "has" : ""}`} aria-live="polite">
+          <p className="node-state" role="status">
+            <Icon name={mode === "online" ? "dot" : mode === "offline" ? "ring" : "warn"} size={20} />
+            {mode === "online" ? "Online" : mode === "offline" ? "Offline" : "EdgeKit unplugged"}
+          </p>
+          <p className={`waiting-count ${waiting ? "has" : ""}`} aria-live="polite">
             <Icon name={waiting ? "clock" : "check"} size={20} />
             <span><b>{waiting}</b> {waiting === 1 ? "edit" : "edits"} waiting</span>
-          </div>
+          </p>
         </div>
-        <div className="board-switches">
-          <Switch
-            label="Network (simulated)"
-            checked={status.online}
-            onChange={setOnline}
-            onText="Online"
-            offText="Offline"
-          />
-          <Switch
-            label="EdgeKit"
-            checked={plugged}
-            onChange={togglePlug}
-            onText="Plugged in"
-            offText="Unplugged"
-            describedBy="unplug-note"
-          />
+        <div className="node-controls">
+          <Switch label="Network (simulated)" checked={status.online} onChange={setOnline} onText="Online" offText="Offline" />
+          <Switch label="EdgeKit" checked={plugged} onChange={togglePlug} onText="Plugged in" offText="Unplugged" describedBy="unplug-note" />
         </div>
         <p id="unplug-note" className={`note ${plugged && waiting > 0 ? "note-warn" : ""}`}>
           {plugged && waiting > 0
             ? `Can't unplug yet: ${waiting} ${waiting === 1 ? "edit is" : "edits are"} waiting to sync. Go online and let them send first.`
-            : plugged
-              ? "EdgeKit is saving edits on this device and syncing them when online."
-              : "EdgeKit is off. Edits go straight to the server and nothing is kept on this device."}
+            : !plugged
+              ? "EdgeKit is off. Edits go straight to the server and nothing is kept on this device."
+              : !status.online
+                ? "Offline. EdgeKit saves edits on this device and sends them when you reconnect."
+                : "EdgeKit is saving edits on this device and syncing them when online."}
         </p>
         {unplugBlocked && waiting > 0 && <p className="notice notice-error" role="alert"><Icon name="warn" /> Still {waiting} waiting. Unplugging now would lose them.</p>}
+        {status.banner && (
+          <div className="notice notice-banner" role="status">
+            <Icon name="warn" /> <span><b>Message from HQ:</b> {status.banner}</span>
+          </div>
+        )}
+        {status.lowBandwidth && (
+          <div className="notice notice-mode" role="status">
+            <Icon name="warn" /> <span><b>Low bandwidth mode.</b> Only P0 (Urgent) edits are sent. P1 and P2 edits wait until HQ turns this off.</span>
+          </div>
+        )}
+        {paused && (
+          <div className="notice notice-mode" role="status">
+            <Icon name="warn" /> <span><b>Editing is paused by HQ.</b> You can read tasks but not change them.</span>
+          </div>
+        )}
       </header>
-
-      {status.banner && (
-        <div className="notice notice-banner" role="status">
-          <Icon name="warn" /> <span><b>Message from HQ:</b> {status.banner}</span>
-        </div>
-      )}
-      {status.lowBandwidth && (
-        <div className="notice notice-mode" role="status">
-          <Icon name="warn" /> <span><b>Low bandwidth mode.</b> Only P0 (Urgent) edits are sent. P1 and P2 edits wait until HQ turns this off.</span>
-        </div>
-      )}
-      {paused && (
-        <div className="notice notice-mode" role="status">
-          <Icon name="warn" /> <span><b>Editing is paused by HQ.</b> You can read tasks but not change them.</span>
-        </div>
-      )}
 
       <div className="toolbar">
         <button type="button" className="btn btn-primary" onClick={openCreate} disabled={paused} aria-disabled={paused}>New task</button>
@@ -186,7 +191,7 @@ function Board({ nodeId, plugged, setPlugged }) {
       </div>
 
       {form && (
-        <form className="panel task-form" onSubmit={save} noValidate aria-labelledby="form-title">
+        <form className="task-form" onSubmit={save} noValidate aria-labelledby="form-title">
           <h2 id="form-title">{form.mode === "create" ? "New task" : "Edit task"}</h2>
           <label>
             <span>Title</span>
@@ -229,9 +234,11 @@ function Board({ nodeId, plugged, setPlugged }) {
               <ul>
                 {col.tasks.map((t) => (
                   <li key={t.id} className={`card ${waitingIds.has(t.id) ? "is-waiting" : ""} ${justSynced[t.id] ? "just-synced" : ""}`}>
-                    <PriorityTag priority={t.priority} />
                     <p className="card-title">{t.title}</p>
-                    <p className="card-meta">{t.updatedBy === "HQ" ? "Starting task" : `Updated by ${nodeLabel(t.updatedBy)}`}</p>
+                    <p className="card-meta">
+                      <PriorityTag priority={t.priority} />
+                      <span>{t.updatedBy === "HQ" ? "Starting task" : `Updated by ${nodeLabel(t.updatedBy)}`}</span>
+                    </p>
                     {waitingIds.has(t.id) && <p className="chip chip-waiting"><Icon name="clock" /> Waiting to sync</p>}
                     {!waitingIds.has(t.id) && justSynced[t.id] && <p className="chip chip-ok"><Icon name="check" /> Synced</p>}
                     <div className="card-actions">
@@ -241,7 +248,7 @@ function Board({ nodeId, plugged, setPlugged }) {
                           {STATUSES.map((s) => <option key={s}>{s}</option>)}
                         </select>
                       </label>
-                      <button type="button" className="btn btn-small" disabled={paused} onClick={() => openEdit(t)} aria-label={`Edit ${t.title}`}>Edit</button>
+                      <button type="button" className="btn btn-quiet" disabled={paused} onClick={() => openEdit(t)} aria-label={`Edit ${t.title}`}>Edit</button>
                     </div>
                   </li>
                 ))}
@@ -251,12 +258,19 @@ function Board({ nodeId, plugged, setPlugged }) {
         </div>
       )}
 
-      <section className="panel queue" aria-labelledby="queue-title">
+      <section className="queue" aria-labelledby="queue-title">
         <h2 id="queue-title">Waiting to sync <span className="count">{waiting}</span></h2>
-        {waiting === 0 ? (
+        {waiting === 0 && leaving.length === 0 ? (
           <p className="empty-col">Nothing waiting. Every edit has been sent.</p>
         ) : (
           <ol>
+            {leaving.map((op) => (
+              <li key={op.opId} className="leaving" aria-hidden="true">
+                <span className="q-pos" />
+                <PriorityTag priority={op.priority} />
+                <span className="q-text">Sent “{byId[op.recordId]?.title ?? op.recordId}”</span>
+              </li>
+            ))}
             {status.pending.map((op, i) => (
               <li key={op.opId}>
                 <span className="q-pos">{i + 1}</span>
