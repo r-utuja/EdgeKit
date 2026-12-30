@@ -178,3 +178,17 @@ label > span { color: var(--muted); font-size: .9375rem; }
 .ctl-mode { display: grid; gap: 4px; flex: 1 1 200px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
 .cmds { display: grid; gap: 10px; }
 .cmd-nodes { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 2px; }
+
+/* chaos */
+.chaos-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.steps, .checks { display: grid; gap: 8px; }
+.step, .checks li { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--border); }
+.step-state, .check-state { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: var(--muted); }
+.step-state-running { color: var(--accent); }
+.step-state-done, .check-pass .check-state { color: var(--online); }
+.step-state-failed, .check-fail .check-state { color: var(--error); }
+.step-body { display: grid; gap: 2px; }
+.step-say { color: var(--muted); }
+.step-error { color: var(--error); font-weight: 600; }
+.chaos-result { font-size: 1.125rem; font-weight: 700; }
+@media (max-width: 899px) { .step, .checks li { grid-template-columns: 1fr; } }

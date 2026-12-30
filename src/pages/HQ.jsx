@@ -6,6 +6,7 @@ import Receipts from "./hq/Receipts.jsx";
 import SyncFeed, { DataSaved } from "./hq/SyncFeed.jsx";
 import Controls from "./hq/Controls.jsx";
 import SnippetCard from "../components/SnippetCard.jsx";
+import Chaos from "./hq/Chaos.jsx";
 
 export default function HQ() {
   const { nodes, receipts, events, commands, sendCommand, reset } = useControlPlane();
@@ -28,6 +29,7 @@ export default function HQ() {
           )}
         </div>
       </header>
+      <Chaos />
       <Receipts receipts={receipts} />
       <div className="hq-grid">
         <div className="hq-col">
