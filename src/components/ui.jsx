@@ -52,5 +52,5 @@ export function Switch({ label, checked, onChange, onText, offText, disabled, de
 
 export function MockBadge() {
   if (!isMockEngine) return null;
-  return <div className="mock-badge" role="note" title="The real EdgeKit engine is not plugged in yet">Mock engine</div>;
+  return <div className="mock-badge" role="note" title="The real EdgeKit engine is not plugged in yet">Mock engine · not the real EdgeKit yet</div>;
 }

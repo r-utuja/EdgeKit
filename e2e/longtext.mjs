@@ -1,0 +1,15 @@
+import { launch, newWorld, setNet } from "./lib.mjs";
+const browser = await launch();
+const w = await newWorld(browser);
+const hq0 = await w.open("/hq", { width: 900, height: 900 });
+await hq0.screenshot({ path: "e2e/out/hq-empty-900.png", fullPage: true });
+const a = await w.open("/board?node=Node-A", { width: 640, height: 900 });
+await a.locator(".card-title").first().waitFor();
+await a.getByRole("button", { name: "New task" }).click();
+await a.getByLabel("Title").fill("Supercalifragilisticexpialidocious_"+"x".repeat(60)+" and then a very long sentence that keeps going and going to test wrapping inside a narrow column");
+await a.getByRole("button", { name: "Save", exact: true }).click();
+await a.waitForTimeout(800);
+const overflow = await a.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+console.log("horizontal overflow at 640:", overflow);
+await a.screenshot({ path: "e2e/out/board-long.png", fullPage: true });
+await browser.close();
